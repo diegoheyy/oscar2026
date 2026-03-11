@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolão Oscar 2026 - Standalone</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        gold: '#d4af37',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/css">
+        body {
+            background-color: #1a1a1a;
+            color: white;
+        }
+        .gold-text { color: #d4af37; }
+        .gold-bg { background-color: #d4af37; }
+        .luxury-card {
+            background-color: #2a2a2a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .luxury-card:hover {
+            border-color: rgba(212, 175, 55, 0.5);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #444; }
+    </style>
+
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Framer Motion (Motion) -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        // --- DATA ---
+        const NOMINEE_IMAGES = {
+          'bp1': 'https://www.impawards.com/2025/posters/bugonia.jpg',
+          'bp2': 'https://www.impawards.com/2025/posters/f_one.jpg',
+          'bp3': 'https://www.impawards.com/2025/posters/frankenstein.jpg',
+          'bp4': 'https://www.focusfeatures.com/media/hamnet_poster_key_art.jpg',
+          'bp5': 'https://www.impawards.com/2025/posters/marty_supreme.jpg',
+          'bp6': 'https://www.warnerbros.com/media/one_battle_after_another_poster.jpg',
+          'bp7': 'https://www.mk2films.com/media/o_agente_secreto_tarsila.jpg',
+          'bp8': 'https://www.impawards.com/2025/posters/sentimental_value.jpg',
+          'bp9': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'bp10': 'https://www.impawards.com/2025/posters/train_dreams.jpg',
+          'bd1': 'https://www.focusfeatures.com/media/chloe_zhao_director.jpg',
+          'bd2': 'https://a24films.com/media/josh_safdie_director.jpg',
+          'bd3': 'https://www.warnerbros.com/media/paul_thomas_anderson_director.jpg',
+          'bd4': 'https://www.mk2films.com/media/joachim_trier_director.jpg',
+          'bd5': 'https://www.warnerbros.com/media/ryan_coogler_director.jpg',
+          'ba1': 'https://a24films.com/media/timothee_chalamet_marty_supreme.jpg',
+          'ba2': 'https://www.warnerbros.com/media/leonardo_dicaprio_battle.jpg',
+          'ba3': 'https://www.focusfeatures.com/media/ethan_hawke_blue_moon.jpg',
+          'ba4': 'https://www.warnerbros.com/media/michael_b_jordan_sinners.jpg',
+          'ba5': 'https://www.mk2films.com/media/wagner_moura_agente_secreto.jpg',
+          'bas1': 'https://www.focusfeatures.com/media/jessie_buckley_hamnet.jpg',
+          'bas2': 'https://www.searchlightpictures.com/media/rose_byrne_legs.jpg',
+          'bas3': 'https://www.focusfeatures.com/media/kate_hudson_song.jpg',
+          'bas4': 'https://www.mk2films.com/media/renate_reinsve_sentimental.jpg',
+          'bas5': 'https://www.searchlightpictures.com/media/emma_stone_bugonia.jpg',
+          'bsa1': 'https://www.warnerbros.com/media/benicio_del_toro_battle.jpg',
+          'bsa2': 'https://www.netflix.com/media/jacob_elordi_frankenstein.jpg',
+          'bsa3': 'https://www.warnerbros.com/media/delroy_lindo_sinners.jpg',
+          'bsa4': 'https://www.warnerbros.com/media/sean_penn_battle.jpg',
+          'bsa5': 'https://www.mk2films.com/media/stellan_skarsgard_sentimental.jpg',
+          'bsas1': 'https://www.mk2films.com/media/elle_fanning_sentimental.jpg',
+          'bsas2': 'https://www.mk2films.com/media/inga_ibsdotter_sentimental.jpg',
+          'bsas3': 'https://www.a24films.com/media/amy_madigan_hora_mal.jpg',
+          'bsas4': 'https://www.warnerbros.com/media/wunmi_mosaku_sinners.jpg',
+          'bsas5': 'https://www.warnerbros.com/media/teyana_taylor_battle.jpg',
+          'bos1': 'https://www.impawards.com/2025/posters/blue_moon.jpg',
+          'bos2': 'https://www.impawards.com/intl/iran/2025/posters/foi_apenas_um_acidente.jpg',
+          'bos3': 'https://www.impawards.com/2025/posters/marty_supreme.jpg',
+          'bos4': 'https://www.impawards.com/2025/posters/sentimental_value.jpg',
+          'bos5': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'basp1': 'https://www.warnerbros.com/media/one_battle_after_another_poster.jpg',
+          'basp2': 'https://www.focusfeatures.com/media/hamnet_poster_key_art.jpg',
+          'basp3': 'https://www.impawards.com/2025/posters/bugonia.jpg',
+          'basp4': 'https://www.impawards.com/2025/posters/train_dreams.jpg',
+          'basp5': 'https://www.impawards.com/2025/posters/frankenstein.jpg',
+          'bif1': 'https://www.impawards.com/intl/iran/2025/posters/foi_apenas_um_acidente.jpg',
+          'bif2': 'https://www.mk2films.com/media/o_agente_secreto_tarsila.jpg',
+          'bif3': 'https://www.impawards.com/2025/posters/sentimental_value.jpg',
+          'bif4': 'https://www.impawards.com/intl/misc/2025/posters/sawt_hind_rajab.jpg',
+          'bif5': 'https://www.impawards.com/intl/spain/2025/posters/sirat.jpg',
+          'baf1': 'https://www.sonypicturesanimation.com/media/guerreiras_kpop_poster.jpg',
+          'baf2': 'https://www.impawards.com/2025/posters/zootopia_two.jpg',
+          'baf3': 'https://www.goodfellas.film/media/arco_poster_france.jpg',
+          'baf4': 'https://www.impawards.com/2025/posters/elio.jpg',
+          'baf5': 'https://www.gkids.com/media/pequena_amelie_poster.jpg',
+          'bdf1': 'https://www.hbo.com/media/alabama_solution_poster.jpg',
+          'bdf2': 'https://tv.apple.com/media/come_see_me_good_light_poster.jpg',
+          'bdf3': 'https://www.burabo.studio/media/cutting_through_rocks_poster.jpg',
+          'bdf4': 'https://www.impawards.com/intl/misc/2025/posters/mr_nobody_against_putin.jpg',
+          'bdf5': 'https://www.impawards.com/2025/posters/perfect_neighbor.jpg',
+          'bc1': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'bc2': 'https://www.warnerbros.com/media/one_battle_after_another_poster.jpg',
+          'bc3': 'https://www.impawards.com/2025/posters/train_dreams.jpg',
+          'bc4': 'https://www.impawards.com/2025/posters/frankenstein.jpg',
+          'bc5': 'https://www.impawards.com/2025/posters/marty_supreme.jpg',
+          'bcd1': 'https://www.impawards.com/2025/posters/frankenstein.jpg',
+          'bcd2': 'https://www.focusfeatures.com/media/hamnet_poster_key_art.jpg',
+          'bcd3': 'https://www.impawards.com/2025/posters/marty_supreme.jpg',
+          'bcd4': 'https://www.warnerbros.com/media/one_battle_after_another_poster.jpg',
+          'bcd5': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'bfe1': 'https://www.impawards.com/2025/posters/f_one.jpg',
+          'bfe2': 'https://www.impawards.com/2025/posters/marty_supreme.jpg',
+          'bfe3': 'https://www.warnerbros.com/media/one_battle_after_another_poster.jpg',
+          'bfe4': 'https://www.impawards.com/2025/posters/sentimental_value.jpg',
+          'bfe5': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'bmh1': 'https://www.impawards.com/2025/posters/frankenstein.jpg',
+          'bmh2': 'https://www.impawards.com/intl/japan/2025/posters/kokuho.jpg',
+          'bmh3': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'bmh4': 'https://www.impawards.com/2025/posters/smashing_machine.jpg',
+          'bmh5': 'https://www.posterflix.com.br/media/a_meia_irma_feia_poster.jpg',
+          'bos_score1': 'https://www.impawards.com/2025/posters/bugonia.jpg',
+          'bos_score2': 'https://www.impawards.com/2025/posters/frankenstein.jpg',
+          'bos_score3': 'https://www.focusfeatures.com/media/hamnet_poster_key_art.jpg',
+          'bos_score4': 'https://www.warnerbros.com/media/one_battle_after_another_poster.jpg',
+          'bos_score5': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'bos_song1': 'https://www.oscars.org/media/diane_warren_relentless.jpg',
+          'bos_song2': 'https://www.sonypicturesanimation.com/media/guerreiras_kpop_poster.jpg',
+          'bos_song3': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'bos_song4': 'https://www.oscars.org/media/viva_verdi_poster.jpg',
+          'bos_song5': 'https://www.impawards.com/2025/posters/train_dreams.jpg',
+          'bpd1': 'https://www.impawards.com/2025/posters/frankenstein.jpg',
+          'bpd2': 'https://www.focusfeatures.com/media/hamnet_poster_key_art.jpg',
+          'bpd3': 'https://www.impawards.com/2025/posters/marty_supreme.jpg',
+          'bpd4': 'https://www.warnerbros.com/media/one_battle_after_another_poster.jpg',
+          'bpd5': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'bs1': 'https://www.impawards.com/2025/posters/f_one.jpg',
+          'bs2': 'https://www.impawards.com/2025/posters/frankenstein.jpg',
+          'bs3': 'https://www.warnerbros.com/media/one_battle_after_another_poster.jpg',
+          'bs4': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'bs5': 'https://www.impawards.com/intl/spain/2025/posters/sirat.jpg',
+          'bve1': 'https://www.20thcenturystudios.com/media/avatar_fogo_e_cinzas_poster.jpg',
+          'bve2': 'https://www.impawards.com/2025/posters/f_one.jpg',
+          'bve3': 'https://www.universalpictures.com/media/jurassic_world_recomeco_poster.jpg',
+          'bve4': 'https://www.netflix.com/media/o_onibus_perdido_poster.jpg',
+          'bve5': 'https://www.impawards.com/2025/posters/sinners.jpg',
+          'bc_cast1': 'https://www.focusfeatures.com/media/hamnet_poster_key_art.jpg',
+          'bc_cast2': 'https://www.impawards.com/2025/posters/marty_supreme.jpg',
+          'bc_cast3': 'https://www.warnerbros.com/media/one_battle_after_another_poster.jpg',
+          'bc_cast4': 'https://www.mk2films.com/media/o_agente_secreto_tarsila.jpg',
+          'bc_cast5': 'https://www.impawards.com/2025/posters/sinners.jpg',
+        };
+
+        const OSCAR_DATA = [
+          {
+            id: 'best_picture',
+            title: 'Melhor Filme',
+            nominees: [
+              { id: 'bp1', name: 'Bugonia', movie: 'Bugonia' },
+              { id: 'bp2', name: 'F1', movie: 'F1' },
+              { id: 'bp3', name: 'Frankenstein', movie: 'Frankenstein' },
+              { id: 'bp4', name: 'Hamnet', movie: 'Hamnet' },
+              { id: 'bp5', name: 'Marty Supreme', movie: 'Marty Supreme' },
+              { id: 'bp6', name: 'Uma Batalha Após a Outra', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bp7', name: 'O Agente Secreto', movie: 'O Agente Secreto' },
+              { id: 'bp8', name: 'Valor Sentimental', movie: 'Valor Sentimental' },
+              { id: 'bp9', name: 'Pecadores', movie: 'Pecadores' },
+              { id: 'bp10', name: 'Sonhos de Trem', movie: 'Sonhos de Trem' },
+            ],
+          },
+          {
+            id: 'best_director',
+            title: 'Melhor Direção',
+            nominees: [
+              { id: 'bd1', name: 'Chloé Zhao', movie: 'Hamnet' },
+              { id: 'bd2', name: 'Josh Safdie', movie: 'Marty Supreme' },
+              { id: 'bd3', name: 'Paul Thomas Anderson', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bd4', name: 'Joachim Trier', movie: 'Valor Sentimental' },
+              { id: 'bd5', name: 'Ryan Coogler', movie: 'Pecadores' },
+            ],
+          },
+          {
+            id: 'best_actor',
+            title: 'Melhor Ator',
+            nominees: [
+              { id: 'ba1', name: 'Timothée Chalamet', movie: 'Marty Supreme' },
+              { id: 'ba2', name: 'Leonardo DiCaprio', movie: 'Uma Batalha Após a Outra' },
+              { id: 'ba3', name: 'Ethan Hawke', movie: 'Blue Moon' },
+              { id: 'ba4', name: 'Michael B. Jordan', movie: 'Pecadores' },
+              { id: 'ba5', name: 'Wagner Moura', movie: 'O Agente Secreto' },
+            ],
+          },
+          {
+            id: 'best_actress',
+            title: 'Melhor Atriz',
+            nominees: [
+              { id: 'bas1', name: 'Jessie Buckley', movie: 'Hamnet' },
+              { id: 'bas2', name: 'Rose Byrne', movie: 'Se Eu Tivesse Pernas, Eu Te Chutaria' },
+              { id: 'bas3', name: 'Kate Hudson', movie: 'Song Sung Blue' },
+              { id: 'bas4', name: 'Renate Reinsve', movie: 'Valor Sentimental' },
+              { id: 'bas5', name: 'Emma Stone', movie: 'Bugonia' },
+            ],
+          },
+          {
+            id: 'best_supporting_actor',
+            title: 'Melhor Ator Coadjuvante',
+            nominees: [
+              { id: 'bsa1', name: 'Benicio Del Toro', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bsa2', name: 'Jacob Elordi', movie: 'Frankenstein' },
+              { id: 'bsa3', name: 'Delroy Lindo', movie: 'Pecadores' },
+              { id: 'bsa4', name: 'Sean Penn', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bsa5', name: 'Stellan Skarsgård', movie: 'Valor Sentimental' },
+            ],
+          },
+          {
+            id: 'best_supporting_actress',
+            title: 'Melhor Atriz Coadjuvante',
+            nominees: [
+              { id: 'bsas1', name: 'Elle Fanning', movie: 'Valor Sentimental' },
+              { id: 'bsas2', name: 'Inga Ibsdotter Lilleaas', movie: 'Valor Sentimental' },
+              { id: 'bsas3', name: 'Amy Madigan', movie: 'A Hora do Mal' },
+              { id: 'bsas4', name: 'Wunmi Mosaku', movie: 'Pecadores' },
+              { id: 'bsas5', name: 'Teyana Taylor', movie: 'Uma Batalha Após a Outra' },
+            ],
+          },
+          {
+            id: 'best_original_screenplay',
+            title: 'Melhor Roteiro Original',
+            nominees: [
+              { id: 'bos1', name: 'Blue Moon', movie: 'Blue Moon' },
+              { id: 'bos2', name: 'Foi Apenas um Acidente', movie: 'Foi Apenas um Acidente' },
+              { id: 'bos3', name: 'Marty Supreme', movie: 'Marty Supreme' },
+              { id: 'bos4', name: 'Valor Sentimental', movie: 'Valor Sentimental' },
+              { id: 'bos5', name: 'Pecadores', movie: 'Pecadores' },
+            ],
+          },
+          {
+            id: 'best_adapted_screenplay',
+            title: 'Melhor Roteiro Adaptado',
+            nominees: [
+              { id: 'basp1', name: 'Uma Batalha Após a Outra', movie: 'Uma Batalha Após a Outra' },
+              { id: 'basp2', name: 'Hamnet', movie: 'Hamnet' },
+              { id: 'basp3', name: 'Bugonia', movie: 'Bugonia' },
+              { id: 'basp4', name: 'Sonhos de Trem', movie: 'Sonhos de Trem' },
+              { id: 'basp5', name: 'Frankenstein', movie: 'Frankenstein' },
+            ],
+          },
+          {
+            id: 'best_international_feature',
+            title: 'Melhor Filme Internacional',
+            nominees: [
+              { id: 'bif1', name: 'Foi Apenas um Acidente', movie: 'Foi Apenas um Acidente' },
+              { id: 'bif2', name: 'O Agente Secreto', movie: 'O Agente Secreto' },
+              { id: 'bif3', name: 'Valor Sentimental', movie: 'Valor Sentimental' },
+              { id: 'bif4', name: 'The Voice of Hind Rajab', movie: 'The Voice of Hind Rajab' },
+              { id: 'bif5', name: 'Sirat', movie: 'Sirat' },
+            ],
+          },
+          {
+            id: 'best_animated_feature',
+            title: 'Melhor Animação',
+            nominees: [
+              { id: 'baf1', name: 'Guerreiras do K-pop', movie: 'Guerreiras do K-pop' },
+              { id: 'baf2', name: 'Zootopia 2', movie: 'Zootopia 2' },
+              { id: 'baf3', name: 'Arco', movie: 'Arco' },
+              { id: 'baf4', name: 'Elio', movie: 'Elio' },
+              { id: 'baf5', name: 'A Pequena Amélie', movie: 'A Pequena Amélie' },
+            ],
+          },
+          {
+            id: 'best_documentary_feature',
+            title: 'Melhor Documentário',
+            nominees: [
+              { id: 'bdf1', name: 'The Alabama Solution', movie: 'The Alabama Solution' },
+              { id: 'bdf2', name: 'Come See Me in the Good Light', movie: 'Come See Me in the Good Light' },
+              { id: 'bdf3', name: 'Cutting Through Rocks', movie: 'Cutting Through Rocks' },
+              { id: 'bdf4', name: 'Mr. Nobody Against Putin', movie: 'Mr. Nobody Against Putin' },
+              { id: 'bdf5', name: 'The Perfect Neighbor', movie: 'The Perfect Neighbor' },
+            ],
+          },
+          {
+            id: 'best_live_action_short',
+            title: 'Melhor Curta-metragem em Live Action',
+            nominees: [
+              { id: 'blas1', name: 'Butcher’s Stain', movie: 'Butcher’s Stain' },
+              { id: 'blas2', name: 'A Friend of Dorothy', movie: 'A Friend of Dorothy' },
+              { id: 'blas3', name: 'Jane Austen’s Period Drama', movie: 'Jane Austen’s Period Drama' },
+              { id: 'blas4', name: 'The Singers', movie: 'The Singers' },
+              { id: 'blas5', name: 'Two People Exchanging Saliva', movie: 'Two People Exchanging Saliva' },
+            ],
+          },
+          {
+            id: 'best_animated_short',
+            title: 'Melhor Curta-metragem de Animação',
+            nominees: [
+              { id: 'bas1_short', name: 'Butterfly', movie: 'Butterfly' },
+              { id: 'bas2_short', name: 'Forevergreen', movie: 'Forevergreen' },
+              { id: 'bas3_short', name: 'The Girl Who Cried Pearls', movie: 'The Girl Who Cried Pearls' },
+              { id: 'bas4_short', name: 'Retirement Plan', movie: 'Retirement Plan' },
+              { id: 'bas5_short', name: 'The Three Sisters', movie: 'The Three Sisters' },
+            ],
+          },
+          {
+            id: 'best_documentary_short',
+            title: 'Melhor Curta-metragem Documentário',
+            nominees: [
+              { id: 'bds1', name: 'All the Empty Rooms', movie: 'All the Empty Rooms' },
+              { id: 'bds2', name: 'Armed Only With a Camera: The Life and Death of Brent Renaud', movie: 'Armed Only With a Camera: The Life and Death of Brent Renaud' },
+              { id: 'bds3', name: 'Children No More: Were and Are Gone', movie: 'Children No More: Were and Are Gone' },
+              { id: 'bds4', name: 'The Devil Is Busy', movie: 'The Devil Is Busy' },
+              { id: 'bds5', name: 'Perfectly a Strangeness', movie: 'Perfectly a Strangeness' },
+            ],
+          },
+          {
+            id: 'best_cinematography',
+            title: 'Melhor Fotografia',
+            nominees: [
+              { id: 'bc1', name: 'Pecadores', movie: 'Pecadores' },
+              { id: 'bc2', name: 'Uma Batalha Após a Outra', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bc3', name: 'Sonhos de Trem', movie: 'Sonhos de Trem' },
+              { id: 'bc4', name: 'Frankenstein', movie: 'Frankenstein' },
+              { id: 'bc5', name: 'Marty Supreme', movie: 'Marty Supreme' },
+            ],
+          },
+          {
+            id: 'best_costume_design',
+            title: 'Melhor Figurino',
+            nominees: [
+              { id: 'bcd1', name: 'Frankenstein', movie: 'Frankenstein' },
+              { id: 'bcd2', name: 'Hamnet', movie: 'Hamnet' },
+              { id: 'bcd3', name: 'Marty Supreme', movie: 'Marty Supreme' },
+              { id: 'bcd4', name: 'Uma Batalha Após a Outra', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bcd5', name: 'Pecadores', movie: 'Pecadores' },
+            ],
+          },
+          {
+            id: 'best_film_editing',
+            title: 'Melhor Edição',
+            nominees: [
+              { id: 'bfe1', name: 'F1', movie: 'F1' },
+              { id: 'bfe2', name: 'Marty Supreme', movie: 'Marty Supreme' },
+              { id: 'bfe3', name: 'Uma Batalha Após a Outra', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bfe4', name: 'Valor Sentimental', movie: 'Valor Sentimental' },
+              { id: 'bfe5', name: 'Pecadores', movie: 'Pecadores' },
+            ],
+          },
+          {
+            id: 'best_makeup_and_hairstyling',
+            title: 'Melhor Maquiagem e Penteado',
+            nominees: [
+              { id: 'bmh1', name: 'Frankenstein', movie: 'Frankenstein' },
+              { id: 'bmh2', name: 'Kokuho', movie: 'Kokuho' },
+              { id: 'bmh3', name: 'Pecadores', movie: 'Pecadores' },
+              { id: 'bmh4', name: 'Coração de Lutador: The Smashing Machine', movie: 'Coração de Lutador: The Smashing Machine' },
+              { id: 'bmh5', name: 'A Meia-Irmã Feia', movie: 'A Meia-Irmã Feia' },
+            ],
+          },
+          {
+            id: 'best_original_score',
+            title: 'Melhor Trilha Sonora Original',
+            nominees: [
+              { id: 'bos_score1', name: 'Bugonia', movie: 'Bugonia' },
+              { id: 'bos_score2', name: 'Frankenstein', movie: 'Frankenstein' },
+              { id: 'bos_score3', name: 'Hamnet', movie: 'Hamnet' },
+              { id: 'bos_score4', name: 'Uma Batalha Após a Outra', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bos_score5', name: 'Pecadores', movie: 'Pecadores' },
+            ],
+          },
+          {
+            id: 'best_original_song',
+            title: 'Melhor Canção Original',
+            nominees: [
+              { id: 'bos_song1', name: 'Dear Me', movie: 'Diane Warren: Relentless' },
+              { id: 'bos_song2', name: 'Golden', movie: 'Guerreiras do K-pop' },
+              { id: 'bos_song3', name: 'I Lied to You', movie: 'Pecadores' },
+              { id: 'bos_song4', name: 'Sweet Dreams of Joy', movie: 'Viva Verdi!' },
+              { id: 'bos_song5', name: 'Train Dreams', movie: 'Sonhos de Trem' },
+            ],
+          },
+          {
+            id: 'best_production_design',
+            title: 'Melhor Design de Produção',
+            nominees: [
+              { id: 'bpd1', name: 'Frankenstein', movie: 'Frankenstein' },
+              { id: 'bpd2', name: 'Hamnet', movie: 'Hamnet' },
+              { id: 'bpd3', name: 'Marty Supreme', movie: 'Marty Supreme' },
+              { id: 'bpd4', name: 'Uma Batalha Após a Outra', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bpd5', name: 'Pecadores', movie: 'Pecadores' },
+            ],
+          },
+          {
+            id: 'best_sound',
+            title: 'Melhor Som',
+            nominees: [
+              { id: 'bs1', name: 'F1', movie: 'F1' },
+              { id: 'bs2', name: 'Frankenstein', movie: 'Frankenstein' },
+              { id: 'bs3', name: 'Uma Batalha Após a Outra', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bs4', name: 'Pecadores', movie: 'Pecadores' },
+              { id: 'bs5', name: 'Sirat', movie: 'Sirat' },
+            ],
+          },
+          {
+            id: 'best_visual_effects',
+            title: 'Melhores Efeitos Visuais',
+            nominees: [
+              { id: 'bve1', name: 'Avatar: Fogo e Cinzas', movie: 'Avatar: Fogo e Cinzas' },
+              { id: 'bve2', name: 'F1', movie: 'F1' },
+              { id: 'bve3', name: 'Jurassic World: Recomeço', movie: 'Jurassic World: Recomeço' },
+              { id: 'bve4', name: 'O Ônibus Perdido', movie: 'O Ônibus Perdido' },
+              { id: 'bve5', name: 'Pecadores', movie: 'Pecadores' },
+            ],
+          },
+          {
+            id: 'best_casting',
+            title: 'Melhor Elenco',
+            nominees: [
+              { id: 'bc_cast1', name: 'Hamnet', movie: 'Hamnet' },
+              { id: 'bc_cast2', name: 'Marty Supreme', movie: 'Marty Supreme' },
+              { id: 'bc_cast3', name: 'Uma Batalha Após a Outra', movie: 'Uma Batalha Após a Outra' },
+              { id: 'bc_cast4', name: 'O Agente Secreto', movie: 'O Agente Secreto' },
+              { id: 'bc_cast5', name: 'Pecadores', movie: 'Pecadores' },
+            ],
+          },
+        ];
+
+        // --- COMPONENTS ---
+        const Icon = ({ name, className }) => {
+            // Simple SVG icons for standalone version
+            const icons = {
+                Trophy: <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-2.34M12 2v10.66" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+                Download: <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+                Upload: <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+                User: <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+                CheckCircle2: <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM9 12l2 2 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+                Crown: <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+                Settings: <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>,
+                Star: <path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            };
+            return <svg className={className} viewBox="0 0 24 24">{icons[name] || null}</svg>;
+        };
+
+        function App() {
+            const [view, setView] = useState('voting');
+            const [userName, setUserName] = useState('');
+            const [selections, setSelections] = useState({});
+            const [officialWinners, setOfficialWinners] = useState({});
+            const [importedVotes, setImportedVotes] = useState([]);
+            const [ranking, setRanking] = useState([]);
+
+            useEffect(() => {
+                const saved = localStorage.getItem('oscar_winners_2026');
+                if (saved) setOfficialWinners(JSON.parse(saved));
+            }, []);
+
+            const handleSelect = (categoryId, nomineeId) => {
+                setSelections(prev => ({ ...prev, [categoryId]: nomineeId }));
+            };
+
+            const handleSetWinner = (categoryId, nomineeId) => {
+                const newWinners = { ...officialWinners, [categoryId]: nomineeId };
+                setOfficialWinners(newWinners);
+                localStorage.setItem('oscar_winners_2026', JSON.stringify(newWinners));
+                calculateRanking(importedVotes, newWinners);
+            };
+
+            const generateVoteFile = () => {
+                if (!userName) {
+                    alert('Por favor, insira seu nome antes de gerar o voto.');
+                    return;
+                }
+                if (Object.keys(selections).length < OSCAR_DATA.length) {
+                    alert('Por favor, vote em todas as categorias.');
+                    return;
+                }
+
+                let content = `NOME:${userName}\n`;
+                OSCAR_DATA.forEach(cat => {
+                    const nominee = cat.nominees.find(n => n.id === selections[cat.id]);
+                    content += `${cat.id}:${nominee?.name || 'Vazio'}\n`;
+                });
+
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `voto_${userName.replace(/\s+/g, '_').toLowerCase()}.txt`;
+                link.click();
+                URL.revokeObjectURL(url);
+            };
+
+            const handleFileUpload = (e) => {
+                const files = e.target.files;
+                if (!files) return;
+
+                const fileList = Array.from(files);
+                const newImportedVotes = [];
+                let processedCount = 0;
+
+                fileList.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const text = event.target.result;
+                        const lines = text.split('\n');
+                        const nameLine = lines.find(l => l.startsWith('NOME:'));
+                        if (nameLine) {
+                            const name = nameLine.split(':')[1].trim();
+                            const userSelections = {};
+                            
+                            lines.forEach(line => {
+                                if (line.includes(':') && !line.startsWith('NOME:')) {
+                                    const [catId, nomineeName] = line.split(':');
+                                    const category = OSCAR_DATA.find(c => c.id === catId.trim());
+                                    if (category) {
+                                        const nominee = category.nominees.find(n => n.name === nomineeName.trim());
+                                        if (nominee) {
+                                            userSelections[category.id] = nominee.id;
+                                        }
+                                    }
+                                }
+                            });
+
+                            newImportedVotes.push({ userName: name, selections: userSelections });
+                        }
+                        
+                        processedCount++;
+                        if (processedCount === files.length) {
+                            setImportedVotes(prev => [...prev, ...newImportedVotes]);
+                            calculateRanking([...importedVotes, ...newImportedVotes], officialWinners);
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+            };
+
+            const calculateRanking = (votes, winners) => {
+                const newRanking = votes.map(vote => {
+                    let score = 0;
+                    Object.entries(winners).forEach(([catId, winnerId]) => {
+                        if (vote.selections[catId] === winnerId) {
+                            score += 1;
+                        }
+                    });
+                    return { name: vote.userName, score };
+                });
+                setRanking(newRanking.sort((a, b) => b.score - a.score));
+            };
+
+            return (
+                <div className="min-h-screen pb-20">
+                    <header className="py-12 px-6 text-center border-b border-white/5 bg-gradient-to-b from-black to-[#1a1a1a]">
+                        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="max-w-4xl mx-auto">
+                            <div className="flex justify-center mb-4">
+                                <Icon name="Trophy" className="w-12 h-12 gold-text" />
+                            </div>
+                            <h1 className="text-5xl md:text-7xl font-serif font-bold mb-4 tracking-tighter uppercase">
+                                Bolão <span className="gold-text">Oscar 2026</span>
+                            </h1>
+                            <p className="text-white/60 text-lg md:text-xl font-light tracking-widest uppercase">
+                                98ª Edição dos Prêmios da Academia
+                            </p>
+                        </motion.div>
+                    </header>
+
+                    <div className="flex justify-center gap-4 my-8 sticky top-4 z-50">
+                        <button
+                            onClick={() => setView('voting')}
+                            className={`px-6 py-3 rounded-full flex items-center gap-2 transition-all ${
+                                view === 'voting' ? 'gold-bg text-black font-bold' : 'bg-white/5 text-white hover:bg-white/10'
+                            }`}
+                        >
+                            <Icon name="Star" className="w-4 h-4" /> Votação
+                        </button>
+                        <button
+                            onClick={() => setView('admin')}
+                            className={`px-6 py-3 rounded-full flex items-center gap-2 transition-all ${
+                                view === 'admin' ? 'gold-bg text-black font-bold' : 'bg-white/5 text-white hover:bg-white/10'
+                            }`}
+                        >
+                            <Icon name="Settings" className="w-4 h-4" /> Admin
+                        </button>
+                    </div>
+
+                    <main className="max-w-6xl mx-auto px-6">
+                        <AnimatePresence mode="wait">
+                            {view === 'voting' ? (
+                                <motion.div key="voting" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="space-y-16">
+                                    {OSCAR_DATA.map((category) => (
+                                        <section key={category.id} className="space-y-6">
+                                            <div className="flex items-center gap-4">
+                                                <div className="h-px flex-1 bg-white/10"></div>
+                                                <h2 className="text-2xl font-serif gold-text uppercase tracking-widest px-4">{category.title}</h2>
+                                                <div className="h-px flex-1 bg-white/10"></div>
+                                            </div>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+                                                {category.nominees.map((nominee) => (
+                                                    <motion.div
+                                                        key={nominee.id}
+                                                        whileHover={{ scale: 1.02 }}
+                                                        whileTap={{ scale: 0.98 }}
+                                                        onClick={() => handleSelect(category.id, nominee.id)}
+                                                        className={`luxury-card cursor-pointer group relative ${selections[category.id] === nominee.id ? 'ring-2 ring-[#d4af37]' : ''}`}
+                                                    >
+                                                        <div className="aspect-[2/3] relative overflow-hidden bg-[#1a1a1a] flex items-center justify-center">
+                                                            {NOMINEE_IMAGES[nominee.id] ? (
+                                                                <img
+                                                                    src={NOMINEE_IMAGES[nominee.id]}
+                                                                    alt={nominee.movie}
+                                                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                                                    referrerPolicy="no-referrer"
+                                                                    onError={(e) => { e.target.style.display = 'none'; }}
+                                                                />
+                                                            ) : null}
+                                                            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-0">
+                                                                <Icon name="Star" className="w-8 h-8 text-white/5 mb-2" />
+                                                                <span className="text-white/10 font-serif italic text-xs uppercase tracking-widest leading-tight">{nominee.movie}</span>
+                                                            </div>
+                                                            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-60 z-10"></div>
+                                                            {selections[category.id] === nominee.id && (
+                                                                <div className="absolute top-4 right-4 bg-[#d4af37] text-black p-1 rounded-full shadow-lg">
+                                                                    <Icon name="CheckCircle2" className="w-6 h-6" />
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        <div className="p-4 bg-gradient-to-b from-[#2a2a2a] to-[#1a1a1a]">
+                                                            <h3 className="font-bold text-lg leading-tight mb-1 group-hover:gold-text transition-colors">{nominee.name}</h3>
+                                                            <p className="text-white/50 text-sm italic">{nominee.movie}</p>
+                                                        </div>
+                                                    </motion.div>
+                                                ))}
+                                            </div>
+                                        </section>
+                                    ))}
+
+                                    <section className="mt-20 p-8 luxury-card bg-gradient-to-r from-[#2a2a2a] to-black border-[#d4af37]/30">
+                                        <div className="max-w-md mx-auto text-center space-y-6">
+                                            <h2 className="text-3xl font-serif gold-text">Finalizar Votação</h2>
+                                            <p className="text-white/60">Insira seu nome para gerar o arquivo do seu bolão.</p>
+                                            <div className="relative">
+                                                <Icon name="User" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30" />
+                                                <input
+                                                    type="text"
+                                                    placeholder="Seu Nome Completo"
+                                                    value={userName}
+                                                    onChange={(e) => setUserName(e.target.value)}
+                                                    className="w-full bg-white/5 border border-white/10 rounded-lg py-4 pl-12 pr-4 focus:outline-none focus:border-[#d4af37] transition-colors"
+                                                />
+                                            </div>
+                                            <button
+                                                onClick={generateVoteFile}
+                                                className="w-full gold-bg text-black font-bold py-4 rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity shadow-lg"
+                                            >
+                                                <Icon name="Download" className="w-5 h-5" /> Gerar Meu Voto (.txt)
+                                            </button>
+                                        </div>
+                                    </section>
+                                </motion.div>
+                            ) : (
+                                <motion.div key="admin" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-12">
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                                        <section className="space-y-6">
+                                            <h2 className="text-2xl font-serif gold-text uppercase tracking-widest flex items-center gap-3">
+                                                <Icon name="Crown" className="w-6 h-6" /> Definir Vencedores Reais
+                                            </h2>
+                                            <div className="space-y-4">
+                                                {OSCAR_DATA.map(category => (
+                                                    <div key={category.id} className="luxury-card p-4">
+                                                        <label className="block text-sm text-white/40 uppercase tracking-tighter mb-2">{category.title}</label>
+                                                        <select
+                                                            value={officialWinners[category.id] || ''}
+                                                            onChange={(e) => handleSetWinner(category.id, e.target.value)}
+                                                            className="w-full bg-black/40 border border-white/10 rounded p-2 focus:outline-none focus:border-[#d4af37]"
+                                                        >
+                                                            <option value="">Selecione o vencedor...</option>
+                                                            {category.nominees.map(n => (
+                                                                <option key={n.id} value={n.id}>{n.name} ({n.movie})</option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </section>
+
+                                        <section className="space-y-8">
+                                            <div className="space-y-6">
+                                                <h2 className="text-2xl font-serif gold-text uppercase tracking-widest flex items-center gap-3">
+                                                    <Icon name="Upload" className="w-6 h-6" /> Importar Participantes
+                                                </h2>
+                                                <div className="luxury-card p-8 border-dashed border-2 border-white/10 text-center hover:border-[#d4af37]/50 transition-colors">
+                                                    <input type="file" multiple accept=".txt" onChange={handleFileUpload} className="hidden" id="file-upload" />
+                                                    <label htmlFor="file-upload" className="cursor-pointer space-y-4 block">
+                                                        <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto">
+                                                            <Icon name="Upload" className="w-8 h-8 text-white/40" />
+                                                        </div>
+                                                        <p className="text-white/60">Clique para selecionar múltiplos arquivos .txt</p>
+                                                        <p className="text-xs text-white/30 italic">Arquivos gerados pelos participantes</p>
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-6">
+                                                <h2 className="text-2xl font-serif gold-text uppercase tracking-widest flex items-center gap-3">
+                                                    <Icon name="Trophy" className="w-6 h-6" /> Ranking Global
+                                                </h2>
+                                                <div className="luxury-card overflow-hidden">
+                                                    <table className="w-full text-left">
+                                                        <thead className="bg-white/5">
+                                                            <tr>
+                                                                <th className="p-4 font-serif gold-text">Posição</th>
+                                                                <th className="p-4 font-serif gold-text">Nome</th>
+                                                                <th className="p-4 font-serif gold-text">Acertos</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody className="divide-y divide-white/5">
+                                                            {ranking.length > 0 ? (
+                                                                ranking.map((entry, idx) => (
+                                                                    <tr key={idx} className="hover:bg-white/5 transition-colors">
+                                                                        <td className="p-4">
+                                                                            {idx === 0 ? <Icon name="Crown" className="w-5 h-5 gold-text" /> : `${idx + 1}º`}
+                                                                        </td>
+                                                                        <td className="p-4 font-bold">{entry.name}</td>
+                                                                        <td className="p-4">
+                                                                            <span className="bg-[#d4af37]/20 text-[#d4af37] px-3 py-1 rounded-full text-sm font-bold">{entry.score} pts</span>
+                                                                        </td>
+                                                                    </tr>
+                                                                ))
+                                                            ) : (
+                                                                <tr>
+                                                                    <td colSpan={3} className="p-8 text-center text-white/30 italic">Nenhum voto importado ainda.</td>
+                                                                </tr>
+                                                            )}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </section>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </main>
+
+                    <footer className="mt-20 py-8 text-center text-white/20 text-sm border-t border-white/5">
+                        <p>© 2026 Oscar Pool - 98th Academy Awards</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
